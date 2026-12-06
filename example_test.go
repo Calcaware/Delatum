@@ -115,6 +115,47 @@ func TestExampleReadsArgumentFile(t *testing.T) {
 	}
 }
 
+// TestExampleWithoutArguments runs example.tw with only the program path and
+// checks the fallback message and that the file section is skipped.
+func TestExampleWithoutArguments(t *testing.T) {
+	bytecode, err := Assemble("example.tw")
+	if err != nil {
+		t.Fatalf("assemble example.tw: %v", err)
+	}
+
+	const program = "example.tw"
+	vm, err := NewVM(bytecode, []string{program})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	stdout, err := os.CreateTemp(t.TempDir(), "stdout")
+	if err != nil {
+		t.Fatal(err)
+	}
+	vm.fds[1] = stdout
+
+	if err := vm.Run(); err != nil {
+		t.Fatalf("run example.tw: %v", err)
+	}
+	if err := stdout.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	if vm.ExitCode != 0 {
+		t.Fatalf("exit code is %d, want 0", vm.ExitCode)
+	}
+
+	out, err := os.ReadFile(stdout.Name())
+	if err != nil {
+		t.Fatal(err)
+	}
+	const want = "Arguments: 1\nNo arguments given.\nDelatum example program\nDone.\n"
+	if got := string(out); got != want {
+		t.Fatalf("output is %q, want %q", got, want)
+	}
+}
+
 // readTapeString reads a null terminated string from the tape.
 func readTapeString(tape *Tape, addr int64) (string, error) {
 	var b strings.Builder

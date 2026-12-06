@@ -137,7 +137,7 @@ mod @0 @1 @2        ; @2 = @0 % @1
 abs @0 @1           ; @1 = absolute value of @0
 ```
 
-Overflow on any arithmetic operation is a runtime error.
+Overflow on `add`, `sub`, and `mul` is a runtime error.
 
 #### Bitwise (`20-2F`)
 

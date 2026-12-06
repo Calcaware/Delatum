@@ -228,7 +228,7 @@ go vet ./...
 go test ./...
 ```
 
-The tests assemble and run the examples in this file and `delatum-spec.md`, check the committed `example.twb` against `example.tw`, and exercise `hello.tw` and `example.tw` directly. They also build the command line tool and run `hello.tw` through it to check the greeting and the exit status. The built tool is used to assemble a source file, run the resulting `.twb` directly, and reject a malformed `.twb`.
+The tests assemble and run the examples in this file and `delatum-spec.md`, check the committed `example.twb` against `example.tw`, and exercise `hello.tw` and `example.tw` directly. `example.tw` is covered both with a file argument and without arguments, so the fallback message and the skipped file section stay verified. The tests also build the command line tool and run `hello.tw` through it to check the greeting and the exit status. The built tool is used to assemble a source file, run the resulting `.twb` directly, and reject a malformed `.twb`.
 
 ---
 
