@@ -90,6 +90,8 @@ One instruction per line. Arguments are literals, `@n`, or `@[@n]`. Comments beg
 | `'A'` | character literal, expands to ASCII/Unicode value |
 | `"hello"` | string literal, assembler expands to individual byte sets, null terminated |
 
+Numeric literals and `@` addresses must fit in the signed 32-bit operand field. The assembler rejects an operand that is out of range instead of wrapping it. The valid range for a literal or an address is -2147483648 to 2147483647.
+
 ### Includes
 
 ```
@@ -358,7 +360,7 @@ Every operand is exactly 5 bytes:
 02 + [4 bytes]    ; indirect @[@n]
 ```
 
-The 4-byte value is a 32-bit signed integer in platform byte order.
+The 4-byte value is a 32-bit signed integer in platform byte order. Assembly fails when a literal or an `@` address does not fit in that field.
 
 ### Instruction Encoding
 

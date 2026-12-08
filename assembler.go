@@ -1,7 +1,9 @@
 package main
 
 import (
+	"errors"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -102,7 +104,10 @@ func Assemble(path string) ([]byte, error) {
 		}
 
 		for _, opText := range ln.operands {
-			op, isLabel := parseOperand(opText)
+			op, isLabel, err := parseOperand(opText)
+			if err != nil {
+				return nil, fmt.Errorf("line %d: %w", ln.lineNum, err)
+			}
 			ri.operands = append(ri.operands, op)
 			if isLabel {
 				ri.labelRefs = append(ri.labelRefs, len(ri.operands)-1)
@@ -120,6 +125,9 @@ func Assemble(path string) ([]byte, error) {
 			target, ok := labels[inst.labelNames[i]]
 			if !ok {
 				return nil, fmt.Errorf("undefined label %q", inst.labelNames[i])
+			}
+			if target > math.MaxInt32 {
+				return nil, fmt.Errorf("label %q resolves to byte offset %d, which does not fit in the 32-bit operand field", inst.labelNames[i], target)
 			}
 			inst.operands[refIdx] = operand{typ: operandTypeLiteral, val: int32(target)}
 		}
@@ -274,21 +282,27 @@ func parseAddr(s string) (int64, error) {
 	return strconv.ParseInt(s, 10, 64)
 }
 
-func parseOperand(s string) (operand, bool) {
+func parseOperand(s string) (operand, bool, error) {
 	if strings.HasPrefix(s, "@[") && strings.HasSuffix(s, "]") {
 		inner := s[2 : len(s)-1]
 		if strings.HasPrefix(inner, "@") {
-			n, err := strconv.ParseInt(inner[1:], 10, 64)
-			if err == nil {
-				return operand{typ: operandTypeIndirect, val: int32(n)}, false
+			n, ok, err := parseOperandInt(inner[1:], "indirect address", s)
+			if err != nil {
+				return operand{}, false, err
+			}
+			if ok {
+				return operand{typ: operandTypeIndirect, val: n}, false, nil
 			}
 		}
 	}
 
 	if strings.HasPrefix(s, "@") {
-		n, err := strconv.ParseInt(s[1:], 10, 64)
-		if err == nil {
-			return operand{typ: operandTypeCell, val: int32(n)}, false
+		n, ok, err := parseOperandInt(s[1:], "cell address", s)
+		if err != nil {
+			return operand{}, false, err
+		}
+		if ok {
+			return operand{typ: operandTypeCell, val: n}, false, nil
 		}
 	}
 
@@ -297,29 +311,47 @@ func parseOperand(s string) (operand, bool) {
 		if len(inner) == 2 && inner[0] == '\\' {
 			switch inner[1] {
 			case 'n':
-				return operand{typ: operandTypeLiteral, val: 10}, false
+				return operand{typ: operandTypeLiteral, val: 10}, false, nil
 			case 't':
-				return operand{typ: operandTypeLiteral, val: 9}, false
+				return operand{typ: operandTypeLiteral, val: 9}, false, nil
 			case 'r':
-				return operand{typ: operandTypeLiteral, val: 13}, false
+				return operand{typ: operandTypeLiteral, val: 13}, false, nil
 			case '0':
-				return operand{typ: operandTypeLiteral, val: 0}, false
+				return operand{typ: operandTypeLiteral, val: 0}, false, nil
 			case '\\':
-				return operand{typ: operandTypeLiteral, val: '\\'}, false
+				return operand{typ: operandTypeLiteral, val: '\\'}, false, nil
 			case '\'':
-				return operand{typ: operandTypeLiteral, val: '\''}, false
+				return operand{typ: operandTypeLiteral, val: '\''}, false, nil
 			}
 		}
 		if len(inner) >= 1 {
-			return operand{typ: operandTypeLiteral, val: int32(inner[0])}, false
+			return operand{typ: operandTypeLiteral, val: int32(inner[0])}, false, nil
 		}
 	}
 
-	if n, err := strconv.ParseInt(s, 10, 64); err == nil {
-		return operand{typ: operandTypeLiteral, val: int32(n)}, false
+	n, ok, err := parseOperandInt(s, "literal", s)
+	if err != nil {
+		return operand{}, false, err
+	}
+	if ok {
+		return operand{typ: operandTypeLiteral, val: n}, false, nil
 	}
 
-	return operand{typ: operandTypeLiteral, val: 0}, true
+	return operand{typ: operandTypeLiteral, val: 0}, true, nil
+}
+
+func parseOperandInt(s, kind, text string) (int32, bool, error) {
+	n, err := strconv.ParseInt(s, 10, 64)
+	if err != nil {
+		if errors.Is(err, strconv.ErrRange) {
+			return 0, false, fmt.Errorf("%s %q does not fit in the 32-bit operand field", kind, text)
+		}
+		return 0, false, nil
+	}
+	if n < math.MinInt32 || n > math.MaxInt32 {
+		return 0, false, fmt.Errorf("%s %q does not fit in the 32-bit operand field", kind, text)
+	}
+	return int32(n), true, nil
 }
 
 func encodeOperand(typ byte, val int32) []byte {

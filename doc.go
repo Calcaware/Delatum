@@ -231,6 +231,8 @@ func docAll() {
 	fmt.Println("    'c'          character literal")
 	fmt.Println("    '\\n'         escaped character (\\n, \\t, \\r, \\\\, \\', \\0)")
 	fmt.Println()
+	fmt.Println("  Literals and @ addresses must fit in the signed 32-bit operand field.")
+	fmt.Println()
 	fmt.Println("  <dst> can be:")
 	fmt.Println("    @123         tape cell 123")
 	fmt.Println("    @[@123]      cell whose address is stored in cell 123")

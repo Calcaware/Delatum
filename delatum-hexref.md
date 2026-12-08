@@ -33,7 +33,7 @@ Every operand is exactly 5 bytes:
 02 XX XX XX XX    indirect @[@n]
 ```
 
-`XX XX XX XX` is a 32-bit signed integer in platform byte order.
+`XX XX XX XX` is a 32-bit signed integer in platform byte order. The assembler rejects a literal or an `@` address outside that range.
 
 ---
 

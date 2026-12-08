@@ -67,7 +67,7 @@ A flat array of signed 64-bit integers (Go `int64` in this implementation). The 
 opcode arg1 arg2 arg3    ; comment
 ```
 
-One instruction per line. Arguments are literals, `@n`, or `@[@n]`.
+One instruction per line. Arguments are literals, `@n`, or `@[@n]`. Literal values and addresses must fit in a signed 32-bit integer; the assembler rejects values that do not instead of wrapping them.
 
 ---
 
@@ -185,6 +185,7 @@ All errors halt the program immediately with a message:
 - Tape address out of bounds
 - Allocation failure
 - Circular include (assembler)
+- Operand outside the signed 32-bit range (assembler)
 - Unknown opcode (corrupt bytecode)
 
 Reaching the end of the bytecode is not an error. Execution simply stops there and the program exits with code 0. Use `halt` when you want an explicit exit code.
@@ -228,7 +229,7 @@ go vet ./...
 go test ./...
 ```
 
-The tests assemble and run the examples in this file and `delatum-spec.md`, check the committed `example.twb` against `example.tw`, and exercise `hello.tw` and `example.tw` directly. `example.tw` is covered both with a file argument and without arguments, so the fallback message and the skipped file section stay verified. The tests also build the command line tool and run `hello.tw` through it to check the greeting and the exit status. The built tool is used to assemble a source file, run the resulting `.twb` directly, and reject a malformed `.twb`.
+The tests assemble and run the examples in this file and `delatum-spec.md`, check the committed `example.twb` against `example.tw`, and exercise `hello.tw` and `example.tw` directly. The assembler tests also check the include handling, the label resolution, and the signed 32-bit operand range. `example.tw` is covered both with a file argument and without arguments, so the fallback message and the skipped file section stay verified. The tests also build the command line tool and run `hello.tw` through it to check the greeting and the exit status. The built tool is used to assemble a source file, run the resulting `.twb` directly, and reject a malformed `.twb`.
 
 ---
 

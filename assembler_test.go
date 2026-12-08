@@ -105,3 +105,54 @@ func TestAssembleRepeatedInclude(t *testing.T) {
 		t.Fatalf("bytecode length is %d, want %d", len(bc), want)
 	}
 }
+
+func TestAssembleRejectsOperandOverflow(t *testing.T) {
+	tests := []struct {
+		name string
+		src  string
+		want string
+	}{
+		{"literal above maximum", "set 2147483648 @0\n", "literal"},
+		{"literal below minimum", "set -2147483649 @0\n", "literal"},
+		{"literal beyond integer", "set 99999999999999999999 @0\n", "literal"},
+		{"cell above maximum", "set 1 @2147483648\n", "cell address"},
+		{"cell below minimum", "set 1 @-2147483649\n", "cell address"},
+		{"cell beyond integer", "set 1 @99999999999999999999\n", "cell address"},
+		{"indirect above maximum", "set 1 @[@2147483648]\n", "indirect address"},
+		{"indirect below minimum", "set 1 @[@-2147483649]\n", "indirect address"},
+		{"string expansion crosses maximum", "set \"AB\" @2147483647\n", "cell address"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			dir := t.TempDir()
+			p := writeSource(t, dir, "a.tw", tt.src)
+			_, err := Assemble(p)
+			if err == nil {
+				t.Fatal("expected an out of range operand error")
+			}
+			if !strings.Contains(err.Error(), "line 1") {
+				t.Errorf("error %q does not include the line number", err)
+			}
+			if !strings.Contains(err.Error(), "32-bit operand field") {
+				t.Errorf("error %q does not mention the operand field", err)
+			}
+			if !strings.Contains(err.Error(), tt.want) {
+				t.Errorf("error %q does not mention %q", err, tt.want)
+			}
+		})
+	}
+}
+
+func TestAssembleOperandBoundaries(t *testing.T) {
+	dir := t.TempDir()
+	p := writeSource(t, dir, "a.tw", "set 2147483647 @0\nset -2147483648 @1\nset @2147483647 @2\nset @[@-2147483648] @3\n")
+
+	bc, err := Assemble(p)
+	if err != nil {
+		t.Fatalf("boundary operands should assemble: %v", err)
+	}
+	if want := 4 * (1 + 2*5); len(bc) != want {
+		t.Fatalf("bytecode length is %d, want %d", len(bc), want)
+	}
+}
