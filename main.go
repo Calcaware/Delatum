@@ -186,14 +186,14 @@ func installHooks() {
 		fmt.Fprintf(os.Stderr, "install: %v\n", err)
 		fmt.Fprintln(os.Stderr, "hint: run as root or try --user mode")
 	} else {
-		fmt.Println("  registered: .twb → delatum (by TWORM magic)")
+		fmt.Println("  registered: .twb -> delatum (by TWORM magic)")
 	}
 
 	if err := os.WriteFile("/proc/sys/fs/binfmt_misc/register",
 		[]byte(fmt.Sprintf(":delatum-tw-src:E::tw::%s:\n", exe)), 0644); err != nil {
 		fmt.Fprintf(os.Stderr, "install: %v\n", err)
 	} else {
-		fmt.Println("  registered: .tw → delatum (by extension)")
+		fmt.Println("  registered: .tw -> delatum (by extension)")
 	}
 
 	bindir := "/etc/binfmt.d"

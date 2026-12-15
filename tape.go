@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"math"
 )
 
 type Tape struct {
@@ -67,11 +66,4 @@ func (t *Tape) ReadInt32(addr int64) (int32, error) {
 		return 0, err
 	}
 	return int32(nativeEndian.Uint32([]byte{b0, b1, b2, b3})), nil
-}
-
-func checkOverflow(val int64) error {
-	if val > math.MaxInt32 || val < math.MinInt32 {
-		return fmt.Errorf("integer overflow: %d exceeds cell size", val)
-	}
-	return nil
 }

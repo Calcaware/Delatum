@@ -23,6 +23,7 @@ Audit notes for the Delatum project. Items below are follow-ups found while revi
 - [x] Decide whether a bare `halt` and implicit halt at end-of-bytecode should be supported.
 - [x] Add Go tests for assembly, VM execution, file I/O, includes, and error paths.
 - [x] Add a GitHub Actions workflow for build, vet, and test.
+- [ ] Add a formatting check to CI so gofmt drift is caught automatically.
 - [x] Review the built-in "register" conventions (`@250`-`@255`) and ensure they are clearly documented as conventions only.
 - [x] Add tests for the command line paths (`build`, `run`, and running a `.twb` file) so the argument handling is covered as well.
 - [x] Inline includes at the include directive instead of appending them to the end of the file. Repeated includes of the same library are now allowed while true cycles still fail.
@@ -39,10 +40,10 @@ Audit notes for the Delatum project. Items below are follow-ups found while revi
 
 - [x] Verify and refresh `example.tw`, `example.twi`, and `test_inc.tw` after documentation changes. The stale `example.twb` was rebuilt from `example.tw`.
 - [x] Keep the committed `example.twb` in sync with `example.tw` in a test, so the bytecode artifact cannot drift again. `TestCommittedExampleBytecode` assembles the source and compares the result with the committed file.
-- [ ] Add Windows and macOS CI runners.
+- [x] Add Windows and macOS CI runners.
 - [x] Add a minimal "hello world" example that uses `halt`. `hello.tw` prints a greeting and exits explicitly, and `TestHelloWorldExample` checks the output and exit code.
 - [x] Add a test that runs `example.tw` with a filename argument and checks that the named file is read from `argv[1]`. `TestExampleReadsArgumentFile` checks the argv layout, the first argument pointer, the file contents, and the exit code while it runs the committed example.
 - [x] Run `hello.tw` through the built command line tool in a test so the explicit `halt 0` exit status is covered from the CLI as well. `TestHelloWorldCLI` builds the tool, checks the greeting, and checks the exit status; `TestCLIExitCodeFromHalt` checks a nonzero status too.
 - [x] Cover the `example.tw` no-argument path in a test so the "No arguments given." message and the skipped file section stay verified. `TestExampleWithoutArguments` checks the whole output and the exit code when only the program path is passed.
 - [x] Reject assembly operands that do not fit in the 32-bit operand field. Numeric literals, `@` addresses, and indirect addresses now fail assembly with a line number instead of wrapping through `int32`. The tests cover both limits, the string expansion path, and the boundary values that still assemble. Label byte offsets are checked as well.
-- [ ] Remove the unused `checkOverflow` helper in `tape.go`. It still compares against the 32-bit limits even though tape cells are signed 64-bit, so it would be misleading if it were ever wired in.
+- [x] Remove the unused `checkOverflow` helper in `tape.go`. It compared against 32-bit limits even though tape cells are signed 64-bit, so it would have been misleading if it were ever wired in.
