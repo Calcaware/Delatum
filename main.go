@@ -152,6 +152,10 @@ func runBytecode(path string, args []string) {
 		fmt.Fprintf(os.Stderr, "error: invalid bytecode file (missing TWORM header)\n")
 		os.Exit(1)
 	}
+	if data[5] != 1 {
+		fmt.Fprintf(os.Stderr, "error: invalid bytecode file (unsupported segment number %d)\n", data[5])
+		os.Exit(1)
+	}
 
 	allArgs := append([]string{path}, args...)
 

@@ -14,6 +14,7 @@ Audit notes for the Delatum project. Items below are follow-ups found while revi
 - [x] Add tests that exercise every example in `README.md`, `delatum-spec.md`, and `doc.go`.
 - [x] Mention the `@250`-`@255` scratch convention in `README.md` and `delatum-spec.md` as well, so it does not hide behind the `doc` command.
 - [x] Documented that `argv[0]` is the program path and that the first user argument follows it.
+- [ ] Add a short CONTRIBUTING guide that collects the build, format, vet, and test commands now that CI enforces formatting.
 
 ## Implementation
 
@@ -23,7 +24,7 @@ Audit notes for the Delatum project. Items below are follow-ups found while revi
 - [x] Decide whether a bare `halt` and implicit halt at end-of-bytecode should be supported.
 - [x] Add Go tests for assembly, VM execution, file I/O, includes, and error paths.
 - [x] Add a GitHub Actions workflow for build, vet, and test.
-- [ ] Add a formatting check to CI so gofmt drift is caught automatically.
+- [x] Added a formatting job to CI that runs `gofmt -l .` and fails when Go files need formatting.
 - [x] Review the built-in "register" conventions (`@250`-`@255`) and ensure they are clearly documented as conventions only.
 - [x] Add tests for the command line paths (`build`, `run`, and running a `.twb` file) so the argument handling is covered as well.
 - [x] Inline includes at the include directive instead of appending them to the end of the file. Repeated includes of the same library are now allowed while true cycles still fail.
@@ -32,6 +33,7 @@ Audit notes for the Delatum project. Items below are follow-ups found while revi
 - [x] Report out-of-bounds tape writes from every instruction. Arithmetic, bitwise, `getc`, and `open` used to drop the write error and continue.
 - [x] Exercise the built command line tool's `build` and direct `.twb` execution paths, not only its `run` path. `TestBuiltCLIBuildsBytecode` checks the written header and bytecode, then runs the file with an argument and a nonzero halt code.
 - [x] Reject malformed `.twb` files at the CLI instead of falling through to source assembly. `TestBuiltCLIRejectsInvalidBytecode` covers the error, and `isBytecodeFile` uses `io.ReadFull`.
+- [x] Reject `.twb` files with an unsupported segment byte at the CLI. The invalid bytecode test now covers a bad magic, a short header, and a wrong segment.
 
 ## Examples
 

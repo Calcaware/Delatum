@@ -7,6 +7,22 @@ on:
     branches: [main]
 
 jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Check gofmt
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "Run gofmt -w . on these files:"
+            echo "$unformatted"
+            exit 1
+          fi
+
   test:
     runs-on: ${{ matrix.os }}
     strategy:

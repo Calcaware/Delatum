@@ -135,17 +135,32 @@ func TestBuiltCLIBuildsBytecode(t *testing.T) {
 
 func TestBuiltCLIRejectsInvalidBytecode(t *testing.T) {
 	bin := buildCLI(t)
+	dir := t.TempDir()
 
-	path := filepath.Join(t.TempDir(), "broken.twb")
-	if err := os.WriteFile(path, []byte("not bytecode\n"), 0644); err != nil {
-		t.Fatal(err)
+	cases := []struct {
+		name    string
+		data    string
+		wantErr string
+	}{
+		{"bad magic", "not bytecode\n", "invalid bytecode file"},
+		{"short header", "TWORM", "invalid bytecode file"},
+		{"unsupported segment", "TWORM\x02", "unsupported segment number"},
 	}
 
-	_, stderr, code := runCLI(t, bin, path)
-	if code != 1 {
-		t.Fatalf("exit code is %d, want 1; stderr: %s", code, stderr)
-	}
-	if !strings.Contains(stderr, "invalid bytecode file") {
-		t.Fatalf("stderr does not report invalid bytecode: %q", stderr)
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			path := filepath.Join(dir, strings.ReplaceAll(tc.name, " ", "_")+".twb")
+			if err := os.WriteFile(path, []byte(tc.data), 0644); err != nil {
+				t.Fatal(err)
+			}
+
+			_, stderr, code := runCLI(t, bin, path)
+			if code != 1 {
+				t.Fatalf("exit code is %d, want 1; stderr: %s", code, stderr)
+			}
+			if !strings.Contains(stderr, tc.wantErr) {
+				t.Fatalf("stderr does not contain %q: %q", tc.wantErr, stderr)
+			}
+		})
 	}
 }
