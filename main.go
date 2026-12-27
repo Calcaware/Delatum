@@ -115,9 +115,12 @@ func buildSource(path string) {
 	}
 
 	outName := path
-	if strings.HasSuffix(outName, ".tw") {
-		outName = outName[:len(outName)-3] + ".twb"
-	} else {
+	switch {
+	case strings.HasSuffix(outName, ".twi"):
+		outName = strings.TrimSuffix(outName, ".twi") + ".twb"
+	case strings.HasSuffix(outName, ".tw"):
+		outName = strings.TrimSuffix(outName, ".tw") + ".twb"
+	default:
 		outName = outName + ".twb"
 	}
 

@@ -15,7 +15,8 @@ Audit notes for the Delatum project. Items below are follow-ups found while revi
 - [x] Mention the `@250`-`@255` scratch convention in `README.md` and `delatum-spec.md` as well, so it does not hide behind the `doc` command.
 - [x] Documented that `argv[0]` is the program path and that the first user argument follows it.
 - [x] Add a short CONTRIBUTING guide that collects the build, format, vet, and test commands now that CI enforces formatting.
-- [ ] Add a test that exercises the `doc` command output so the instruction list stays in sync with the implementation.
+- [x] Add a test that exercises the `doc` command output so the instruction list stays in sync with the implementation. `TestCLIDocListsAllInstructions` checks the built CLI output against the assembler opcode map and directives, and `TestCLIDocForEachInstruction` checks every instruction and directive detail view.
+- [ ] Add CLI tests for the no-argument usage path and unknown command handling.
 
 ## Implementation
 
@@ -35,6 +36,7 @@ Audit notes for the Delatum project. Items below are follow-ups found while revi
 - [x] Exercise the built command line tool's `build` and direct `.twb` execution paths, not only its `run` path. `TestBuiltCLIBuildsBytecode` checks the written header and bytecode, then runs the file with an argument and a nonzero halt code.
 - [x] Reject malformed `.twb` files at the CLI instead of falling through to source assembly. `TestBuiltCLIRejectsInvalidBytecode` covers the error, and `isBytecodeFile` uses `io.ReadFull`.
 - [x] Reject `.twb` files with an unsupported segment byte at the CLI. The invalid bytecode test now covers a bad magic, a short header, and a wrong segment.
+- [x] Make `build` use a `.twb` output name for `.twi` sources too. Building a `.twi` file used to produce a double extension, and `TestBuiltCLIBuildsTwiSource` covers the fix.
 
 ## Examples
 

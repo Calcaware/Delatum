@@ -82,6 +82,31 @@ func TestCLIExitCodeFromHalt(t *testing.T) {
 	}
 }
 
+func TestBuiltCLIBuildsTwiSource(t *testing.T) {
+	bin := buildCLI(t)
+
+	dir := t.TempDir()
+	src := filepath.Join(dir, "lib.twi")
+	out := filepath.Join(dir, "lib.twb")
+	if err := os.WriteFile(src, []byte("halt 0\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+
+	stdout, stderr, code := runCLI(t, bin, "build", src)
+	if code != 0 {
+		t.Fatalf("build exit code is %d, want 0; stderr: %s", code, stderr)
+	}
+	if got, want := stdout, "built: "+out+"\n"; got != want {
+		t.Fatalf("build output is %q, want %q", got, want)
+	}
+	if _, err := os.Stat(out); err != nil {
+		t.Fatalf("expected output file %s: %v", out, err)
+	}
+	if _, err := os.Stat(src + ".twb"); !os.IsNotExist(err) {
+		t.Fatalf("unexpected double-extension output: %v", err)
+	}
+}
+
 // TestBuiltCLIBuildsBytecode checks that build writes the TWORM header and
 // the bytecode from Assemble, then runs the result through the direct
 // bytecode path with a user argument.
@@ -162,5 +187,106 @@ func TestBuiltCLIRejectsInvalidBytecode(t *testing.T) {
 				t.Fatalf("stderr does not contain %q: %q", tc.wantErr, stderr)
 			}
 		})
+	}
+}
+
+func TestCLIDocListsAllInstructions(t *testing.T) {
+	bin := buildCLI(t)
+
+	stdout, stderr, code := runCLI(t, bin, "doc")
+	if code != 0 {
+		t.Fatalf("exit code is %d, want 0; stderr: %s", code, stderr)
+	}
+	if stderr != "" {
+		t.Fatalf("unexpected stderr: %q", stderr)
+	}
+
+	for name := range opcodeMap {
+		if _, ok := instructions[name]; !ok {
+			t.Fatalf("opcode %q is implemented but missing from doc instructions", name)
+		}
+		if !strings.Contains(stdout, name) {
+			t.Fatalf("doc output does not mention instruction %q", name)
+		}
+	}
+	for name := range instructions {
+		if _, ok := opcodeMap[name]; !ok {
+			t.Fatalf("doc lists instruction %q but the assembler has no such opcode", name)
+		}
+	}
+
+	for name, d := range directives {
+		if !strings.Contains(stdout, name) {
+			t.Fatalf("doc output does not mention directive %q", name)
+		}
+		if !strings.Contains(stdout, d.Syntax) {
+			t.Fatalf("doc output does not mention syntax for directive %q", name)
+		}
+	}
+
+	for _, section := range []string{
+		"DELATUM INSTRUCTION SET",
+		"DIRECTIVES",
+		"OPERAND FORMS",
+		"CONVENTIONS (BY EXAMPLE PROGRAMS)",
+	} {
+		if !strings.Contains(stdout, section) {
+			t.Fatalf("doc output missing section %q", section)
+		}
+	}
+}
+
+func TestCLIDocForEachInstruction(t *testing.T) {
+	bin := buildCLI(t)
+
+	names := make([]string, 0, len(instructions)+len(directives))
+	for name := range instructions {
+		names = append(names, name)
+	}
+	for name := range directives {
+		names = append(names, name)
+	}
+
+	for _, name := range names {
+		t.Run(name, func(t *testing.T) {
+			stdout, stderr, code := runCLI(t, bin, "doc", name)
+			if code != 0 {
+				t.Fatalf("exit code is %d, want 0; stderr: %s", code, stderr)
+			}
+			if stderr != "" {
+				t.Fatalf("unexpected stderr: %q", stderr)
+			}
+
+			want := instructions[name]
+			if d, ok := directives[name]; ok {
+				want = d
+			}
+			if !strings.Contains(stdout, "Syntax:   "+want.Syntax) {
+				t.Fatalf("doc output missing syntax for %q: %q", name, stdout)
+			}
+			if !strings.Contains(stdout, "Summary:  "+want.Summary) {
+				t.Fatalf("doc output missing summary for %q: %q", name, stdout)
+			}
+			for _, line := range strings.Split(want.Example, "\n") {
+				if !strings.Contains(stdout, "  "+line) {
+					t.Fatalf("doc output missing example line for %q: %q", name, line)
+				}
+			}
+		})
+	}
+}
+
+func TestCLIDocUnknownInstruction(t *testing.T) {
+	bin := buildCLI(t)
+
+	stdout, stderr, code := runCLI(t, bin, "doc", "nope")
+	if code != 1 {
+		t.Fatalf("exit code is %d, want 1; stderr: %s", code, stderr)
+	}
+	if stdout != "" {
+		t.Fatalf("unexpected stdout: %q", stdout)
+	}
+	if !strings.Contains(stderr, `doc: unknown instruction "nope"`) {
+		t.Fatalf("stderr missing unknown instruction message: %q", stderr)
 	}
 }
