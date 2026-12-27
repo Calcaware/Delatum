@@ -5,4 +5,6 @@
 *.go eol=lf
 *.md eol=lf
 *.txt eol=lf
+*.yml eol=lf
+*.yaml eol=lf
 Makefile eol=lf

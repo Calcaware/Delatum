@@ -397,6 +397,7 @@ var docCommandExamples = map[string]docExample{
 	},
 	"label": {
 		mode:      docModeRun,
+		seed:      map[int64]int64{100: 0},
 		wantCells: map[int64]int64{100: 10},
 	},
 }
