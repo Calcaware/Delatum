@@ -160,10 +160,15 @@ func preprocess(path string, seen map[string]bool) ([]parsedLine, error) {
 	}
 
 	dir := filepath.Dir(absPath)
-	rawLines := strings.Split(string(data), "\n")
+	content := string(data)
+	rawLines := strings.Split(content, "\n")
 	var lines []parsedLine
 
 	for lineNum, raw := range rawLines {
+		// Handle both LF and CRLF line endings
+		if len(raw) > 0 && raw[len(raw)-1] == '\r' {
+			raw = raw[:len(raw)-1]
+		}
 		raw = stripComment(raw)
 		raw = strings.TrimSpace(raw)
 		if raw == "" {

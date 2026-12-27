@@ -11,6 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Need full history for .gitattributes to work
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
@@ -31,9 +33,27 @@ jobs:
         os: [ubuntu-latest, windows-latest, macos-latest]
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Need full history for .gitattributes to work
+      - name: Enforce Unix line endings (LF) before testing
+        run: |
+          # On Linux/macOS, normalize if using gitattributes
+          if [ "$(uname)" != "Windows" ]; then
+            git config core.autocrlf input
+            git checkout -- . 2>/dev/null || true
+            gofmt -w . 2>/dev/null || true
+          fi
       - uses: actions/setup-go@v5
         with:
-          go-version: '1.26'
+          go-version-file: go.mod
+      - name: Check gofmt compliance
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "Run gofmt -w . on these files:"
+            echo "$unformatted"
+            exit 1
+          fi
       - run: go build ./...
       - run: go vet ./...
       - run: go test ./...

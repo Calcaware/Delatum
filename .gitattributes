@@ -1,2 +1,8 @@
-# Auto detect text files and perform LF normalization
+# Auto-detect text files and normalize line endings to LF (Unix style)
 * text=auto
+
+# Explicitly set eol=lf for source code, tests, and documentation
+*.go eol=lf
+*.md eol=lf
+*.txt eol=lf
+Makefile eol=lf
