@@ -14,7 +14,8 @@ Audit notes for the Delatum project. Items below are follow-ups found while revi
 - [x] Add tests that exercise every example in `README.md`, `delatum-spec.md`, and `doc.go`.
 - [x] Mention the `@250`-`@255` scratch convention in `README.md` and `delatum-spec.md` as well, so it does not hide behind the `doc` command.
 - [x] Documented that `argv[0]` is the program path and that the first user argument follows it.
-- [ ] Add a short CONTRIBUTING guide that collects the build, format, vet, and test commands now that CI enforces formatting.
+- [x] Add a short CONTRIBUTING guide that collects the build, format, vet, and test commands now that CI enforces formatting.
+- [ ] Add a test that exercises the `doc` command output so the instruction list stays in sync with the implementation.
 
 ## Implementation
 

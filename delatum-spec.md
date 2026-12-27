@@ -20,6 +20,7 @@ One tool handles everything:
 ```
 delatum build source.tw            ; assemble source to bytecode file
 delatum run source.tw [args...]    ; assemble in memory and run immediately, no file written
+delatum doc [instruction]          ; show instruction reference
 ./program.twb                      ; OS invokes delatum, verify header, run bytecode
 ./source.tw                        ; OS invokes delatum, assemble in memory and run
 ```

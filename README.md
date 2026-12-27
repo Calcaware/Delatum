@@ -22,6 +22,7 @@ The tape is the only data storage. There is no heap, no call stack, and no symbo
 ```bash
 delatum build source.tw              # assemble to source.twb
 delatum run source.tw [args...]      # assemble in memory and run immediately
+delatum doc [instruction]            # show instruction reference
 ./program.twb                        # run bytecode directly
 delatum program.twb [args...]        # run bytecode directly
 ./source.tw                          # assemble in memory and run
@@ -225,12 +226,12 @@ Format, build, vet, and test the project with Go 1.26 or later:
 
 ```bash
 gofmt -l .
-go build ./...
 go vet ./...
 go test ./...
+go build ./...
 ```
 
-`gofmt -l .` lists files that need formatting and prints nothing when the tree is clean. Use `gofmt -w .` to fix them. CI runs the same check and fails when the list is not empty.
+`gofmt -l .` lists files that need formatting and prints nothing when the tree is clean. Use `gofmt -w .` to fix them. CI runs the same check and fails when the list is not empty. See `CONTRIBUTING.md` for the same local checks.
 
 The tests assemble and run the examples in this file and `delatum-spec.md`, check the committed `example.twb` against `example.tw`, and exercise `hello.tw` and `example.tw` directly. The assembler tests also check the include handling, the label resolution, and the signed 32-bit operand range. `example.tw` is covered both with a file argument and without arguments, so the fallback message and the skipped file section stay verified. The tests also build the command line tool and run `hello.tw` through it to check the greeting and the exit status. The built tool is used to assemble a source file, run the resulting `.twb` directly, and reject a malformed `.twb`.
 
