@@ -16,7 +16,7 @@ Audit notes for the Delatum project. Items below are follow-ups found while revi
 - [x] Documented that `argv[0]` is the program path and that the first user argument follows it.
 - [x] Add a short CONTRIBUTING guide that collects the build, format, vet, and test commands now that CI enforces formatting.
 - [x] Add a test that exercises the `doc` command output so the instruction list stays in sync with the implementation. `TestCLIDocListsAllInstructions` checks the built CLI output against the assembler opcode map and directives, and `TestCLIDocForEachInstruction` checks every instruction and directive detail view.
-- [ ] Add CLI tests for the no-argument usage path and unknown command handling.
+- [x] Add CLI tests for the no-argument usage path and unknown command handling. `TestCLIUsageWithoutArguments` checks the full usage block, `TestCLIMissingSubcommandArgument` covers `run` and `build` without a file, and `TestCLIUnknownCommand` covers a missing file and a directory.
 
 ## Implementation
 
@@ -52,3 +52,4 @@ Audit notes for the Delatum project. Items below are follow-ups found while revi
 - [x] Cover the `example.tw` no-argument path in a test so the "No arguments given." message and the skipped file section stay verified. `TestExampleWithoutArguments` checks the whole output and the exit code when only the program path is passed.
 - [x] Reject assembly operands that do not fit in the 32-bit operand field. Numeric literals, `@` addresses, and indirect addresses now fail assembly with a line number instead of wrapping through `int32`. The tests cover both limits, the string expansion path, and the boundary values that still assemble. Label byte offsets are checked as well.
 - [x] Remove the unused `checkOverflow` helper in `tape.go`. It compared against 32-bit limits even though tape cells are signed 64-bit, so it would have been misleading if it were ever wired in.
+- [ ] Add tests for `install`, `uninstall`, and `self-install`. They write to `/proc/sys/fs/binfmt_misc` and `/etc/binfmt.d`, so the tests need to skip on systems where those paths are missing instead of touching the host.

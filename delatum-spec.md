@@ -31,6 +31,8 @@ The `TWORM` header exists only in `.twb` files. In-memory assembly skips the hea
 
 A `.twb` file is validated before it runs. A file with that extension but no valid `TWORM` header is reported as invalid bytecode instead of being assembled as source.
 
+Exit status: a program leaves the code given to `halt`, or 0 when the bytecode ends. A `halt` code outside 0-255 becomes 1. Usage errors, unknown commands, assembly errors, and runtime errors print to stderr and exit 1.
+
 ---
 
 ## The Tape

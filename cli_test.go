@@ -190,6 +190,107 @@ func TestBuiltCLIRejectsInvalidBytecode(t *testing.T) {
 	}
 }
 
+// TestCLIUsageWithoutArguments runs the tool with no arguments at all. It has
+// to print the usage block on stderr and exit with status 1.
+func TestCLIUsageWithoutArguments(t *testing.T) {
+	bin := buildCLI(t)
+
+	stdout, stderr, code := runCLI(t, bin)
+	if code != 1 {
+		t.Fatalf("exit code is %d, want 1; stderr: %s", code, stderr)
+	}
+	if stdout != "" {
+		t.Fatalf("unexpected stdout: %q", stdout)
+	}
+	if !strings.HasPrefix(stderr, "usage:\n") {
+		t.Fatalf("stderr does not start with the usage block: %q", stderr)
+	}
+
+	// Every command the switch in main accepts has to appear here, otherwise
+	// there is no way to discover it.
+	for _, line := range []string{
+		"delatum run <file.tw> [args...]",
+		"delatum build <file.tw>",
+		"delatum doc [instruction]",
+		"delatum self-install",
+		"delatum install",
+		"delatum uninstall",
+		"delatum <file.twb> [args...]",
+		"delatum <file.tw> [args...]",
+	} {
+		if !strings.Contains(stderr, line) {
+			t.Fatalf("usage is missing %q:\n%s", line, stderr)
+		}
+	}
+}
+
+// TestCLIMissingSubcommandArgument covers the run and build commands when the
+// file argument is absent. Both print a one line usage and exit with status 1.
+func TestCLIMissingSubcommandArgument(t *testing.T) {
+	bin := buildCLI(t)
+
+	cases := []struct {
+		name string
+		args []string
+		want string
+	}{
+		{"run", []string{"run"}, "usage: delatum run <file.tw> [args...]"},
+		{"build", []string{"build"}, "usage: delatum build <file.tw>"},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			stdout, stderr, code := runCLI(t, bin, tc.args...)
+			if code != 1 {
+				t.Fatalf("exit code is %d, want 1; stderr: %s", code, stderr)
+			}
+			if stdout != "" {
+				t.Fatalf("unexpected stdout: %q", stdout)
+			}
+			if !strings.Contains(stderr, tc.want) {
+				t.Fatalf("stderr does not contain %q: %q", tc.want, stderr)
+			}
+		})
+	}
+}
+
+// TestCLIUnknownCommand checks that a token which is neither a command nor a
+// runnable file is rejected with a message and the usage block.
+func TestCLIUnknownCommand(t *testing.T) {
+	bin := buildCLI(t)
+
+	// A directory exists on disk but is not a program, so it falls through to
+	// the same unknown command path.
+	dir := t.TempDir()
+
+	cases := []struct {
+		name string
+		args []string
+		want string
+	}{
+		{"not a file", []string{"frobnicate"}, `delatum: unknown command "frobnicate"`},
+		{"directory", []string{dir}, "unknown command"},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			stdout, stderr, code := runCLI(t, bin, tc.args...)
+			if code != 1 {
+				t.Fatalf("exit code is %d, want 1; stderr: %s", code, stderr)
+			}
+			if stdout != "" {
+				t.Fatalf("unexpected stdout: %q", stdout)
+			}
+			if !strings.Contains(stderr, tc.want) {
+				t.Fatalf("stderr does not contain %q: %q", tc.want, stderr)
+			}
+			if !strings.Contains(stderr, "usage:") {
+				t.Fatalf("stderr is missing the usage block: %q", stderr)
+			}
+		})
+	}
+}
+
 func TestCLIDocListsAllInstructions(t *testing.T) {
 	bin := buildCLI(t)
 
